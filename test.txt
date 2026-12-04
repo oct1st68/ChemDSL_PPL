@@ -1,0 +1,37 @@
+# format:  ok|bad  <statement>      (one statement per line, # = comment)
+ok  balance H2 + O2 -> H2O
+ok  balance 2H2 + O2 = 2H2O
+ok  balance Fe + O2 -> Fe2O3
+ok  balance C3H8 + O2 -> CO2 + H2O
+ok  balance Ca(OH)2 + HCl -> CaCl2 + H2O
+ok  check H2 + O2 -> H2O
+ok  check 2H2 + O2 -> 2H2O
+ok  molar_mass H2O
+ok  molar_mass Ca(OH)2
+ok  molar_mass Al2(SO4)3
+ok  molar_mass K4(Fe(CN)6)
+ok  analyze NaCl
+ok  analyze C6H12O6
+ok  help
+ok  help balance
+ok  help check
+ok  help molar_mass
+ok  help analyze
+ok  help help
+bad balance
+bad balance H2 + O2
+bad balance H2 + -> H2O
+bad balance -> H2O
+bad check H2O
+bad molar_mass
+bad molar_mass H2O H2O -> CO2
+bad molar_mass Ca(OH2
+bad molar_mass ()
+bad analyze 2
+bad analyze h2o
+bad balance h2 + o2 -> h2o
+bad help foo
+bad help balance check
+bad foo H2O
+bad balance H2 + O2 -> H2O -> CO2
+bad balance H2 ++ O2 -> H2O
