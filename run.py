@@ -1,18 +1,18 @@
 """ChemDSL command line helper.
 
-    python run.py gen            run ANTLR on grammar/Chem.g4 into CompiledFiles/
-    python run.py test           run unittest discovery on tests/
-    python run.py serve [port]   start Flask on 127.0.0.1 (default port 8770)
-    python run.py repl           terminal REPL using chemdsl/formatter.py
+python run.py gen            run ANTLR on grammar/Chem.g4 into CompiledFiles/
+python run.py test           run unittest discovery on tests/
+python run.py serve [port]   start Flask on 127.0.0.1 (default port 8770)
+python run.py repl           terminal REPL using chemdsl/formatter.py
 """
+
 import os
 import subprocess
 import sys
 import unittest
 
 DIR = os.path.dirname(os.path.abspath(__file__))
-# Course jar sits one level above this folder; ANTLR_JAR overrides it.
-ANTLR_JAR = os.environ.get("ANTLR_JAR", os.path.join(DIR, "..", "antlr4-4.9.2-complete.jar"))
+ANTLR_JAR = os.environ.get("ANTLR_JAR", os.path.join(DIR, "antlr4-4.9.2-complete.jar"))
 GRAMMAR_DIR = os.path.join(DIR, "grammar")
 SRC = "Chem.g4"
 CPL_DEST = os.path.join(DIR, "CompiledFiles")
@@ -27,8 +27,17 @@ def generate():
     os.makedirs(CPL_DEST, exist_ok=True)
     print("ANTLR is running...")
     result = subprocess.run(
-        ["java", "-jar", ANTLR_JAR, "-o", CPL_DEST, "-visitor", "-no-listener",
-         "-Dlanguage=Python3", SRC],
+        [
+            "java",
+            "-jar",
+            ANTLR_JAR,
+            "-o",
+            CPL_DEST,
+            "-visitor",
+            "-no-listener",
+            "-Dlanguage=Python3",
+            SRC,
+        ],
         cwd=GRAMMAR_DIR,
     )
     if result.returncode != 0:
@@ -38,7 +47,9 @@ def generate():
 
 def run_tests():
     sys.path.insert(0, DIR)
-    suite = unittest.defaultTestLoader.discover(os.path.join(DIR, "tests"), top_level_dir=DIR)
+    suite = unittest.defaultTestLoader.discover(
+        os.path.join(DIR, "tests"), top_level_dir=DIR
+    )
     result = unittest.TextTestRunner(verbosity=2).run(suite)
     sys.exit(0 if result.wasSuccessful() else 1)
 
@@ -46,14 +57,16 @@ def run_tests():
 def serve(port):
     sys.path.insert(0, DIR)
     from webapp.app import create_app
+
     print(f"ChemDSL on http://127.0.0.1:{port}")
     create_app().run(host="127.0.0.1", port=port, debug=False)
 
 
 def repl():
     sys.path.insert(0, DIR)
-    from chemdsl.interpreter import run
     from chemdsl.formatter import format_result
+    from chemdsl.interpreter import run
+
     print("ChemDSL REPL. Ctrl-D to quit.")
     while True:
         try:
