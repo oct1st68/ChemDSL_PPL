@@ -91,7 +91,6 @@ def rref(matrix: Sequence[Sequence[Fraction | int]]) -> tuple[list[list[Fraction
 
 
 def _to_coprime_integers(vector: Sequence[Fraction]) -> list[int]:
-    """Clear denominators, then divide by the gcd -> smallest integer vector."""
     denom = lcm(*(x.denominator for x in vector))
     ints = [int(x * denom) for x in vector]
     g = 0
@@ -220,16 +219,12 @@ def balance(reactants: Sequence[Any], products: Sequence[Any],
 
 
 def balance_equation(equation: Any) -> BalanceResult:
-    """Balance an Equation AST node (needs .reactants and .products)."""
     return balance(list(equation.reactants), list(equation.products))
 
 
-# ---------------------------------------------------------------------------
-# Helpers for CheckOp
-# ---------------------------------------------------------------------------
+
 
 def side_totals(side: Sequence[Any], coefs: Sequence[int]) -> dict[str, int]:
-    """Total atoms of each element on one side, given its coefficients."""
     totals: dict[str, int] = {}
     for species, k in zip(side, coefs):
         for el, n in _composition(species).items():
@@ -239,8 +234,6 @@ def side_totals(side: Sequence[Any], coefs: Sequence[int]) -> dict[str, int]:
 
 def imbalance(reactants: Sequence[Any], products: Sequence[Any],
             r_coefs: Sequence[int], p_coefs: Sequence[int]) -> dict[str, int]:
-    """Left minus right for each element; only non-zero entries.
-    An empty dict means the equation is balanced."""
     left = side_totals(reactants, r_coefs)
     right = side_totals(products, p_coefs)
     diff = {el: left.get(el, 0) - right.get(el, 0) for el in sorted(set(left) | set(right))}
