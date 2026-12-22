@@ -3,11 +3,11 @@ from __future__ import annotations
 import traceback
 from typing import Any
 
-from .ast_builder import AstBuilder
+from .ast_generation import AstBuilder
 from .ast_nodes import to_plain
 from .errors import ChemError, ChemSyntaxError
 from .ops import op_for
-from .parsing import parse, token_list
+from .parsing import parse_input, token_list
 
 
 def _error_dict(kind: str, message: str, hint: str | None = None) -> dict[str, Any]:
@@ -23,7 +23,7 @@ def run(text: str, debug: bool = False) -> dict[str, Any]:
             raise ChemSyntaxError("Empty input", line=1, column=1, length=0,
                                   hint="Type a command, for example: help")
         text = str(text)
-        tree, parser, stream = parse(text)
+        parser, stream, tree   = parse_input(text)
         if debug:
             dbg["tokens"] = token_list(parser, stream)
             dbg["parse_tree"] = tree.toStringTree(recog=parser)

@@ -1,7 +1,7 @@
 """ChemDSL command line helper.
 
 python run.py gen            run ANTLR on grammar/Chem.g4 into CompiledFiles/
-python run.py test           run unittest discovery on tests/
+python run.py test           run pytest on tests/
 python run.py serve [port]   start Flask on 127.0.0.1 (default port 8770)
 python run.py repl           terminal REPL using chemdsl/formatter.py
 """
@@ -9,7 +9,6 @@ python run.py repl           terminal REPL using chemdsl/formatter.py
 import os
 import subprocess
 import sys
-import unittest
 
 DIR = os.path.dirname(os.path.abspath(__file__))
 ANTLR_JAR = os.environ.get("ANTLR_JAR", os.path.join(DIR, "antlr4-4.9.2-complete.jar"))
@@ -46,12 +45,10 @@ def generate():
 
 
 def run_tests():
-    sys.path.insert(0, DIR)
-    suite = unittest.defaultTestLoader.discover(
-        os.path.join(DIR, "tests"), top_level_dir=DIR
+    result = subprocess.run(
+        [sys.executable, "-m", "pytest", "-v", os.path.join(DIR, "tests")], cwd=DIR
     )
-    result = unittest.TextTestRunner(verbosity=2).run(suite)
-    sys.exit(0 if result.wasSuccessful() else 1)
+    sys.exit(result.returncode)
 
 
 def serve(port):

@@ -4,6 +4,15 @@ from dataclasses import dataclass
 from typing import Any, Optional, Union
 
 
+
+@dataclass(frozen=True)
+class Term:
+    """Represents a stoichiometric coefficient paired with a Molecule"""
+
+    coef: int
+    molecule: Molecule
+
+
 @dataclass(frozen=True)
 class Molecule:
     """Represents a chemical species with its raw formula and sorted (element, count) pairs"""
@@ -14,14 +23,6 @@ class Molecule:
     @property
     def elements(self) -> dict[str, int]:
         return dict(self.counts)
-
-
-@dataclass(frozen=True)
-class Term:
-    """Represents a stoichiometric coefficient paired with a Molecule"""
-
-    coef: int
-    molecule: Molecule
 
 
 @dataclass(frozen=True)

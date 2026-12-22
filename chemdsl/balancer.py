@@ -38,8 +38,8 @@ def _composition(species: Any) -> Composition:
         return  {str(k): int(v) for k, v in species.items()}
     if hasattr(species, "molecule"):
         return _composition(species.molecule)
-    if hasattr(species, "atoms"):
-        return _composition(species.atoms)
+    if hasattr(species, "counts"):
+        return _composition(species.counts)
     if isinstance(species, (tuple, list)):
         return {str(el): int(n) for el, n in species}
     raise TypeError(f"Cannot read atom counts from {species!r}")

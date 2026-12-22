@@ -17,13 +17,9 @@ except ImportError:
 
 
 # Small helpers shared by the Ops
-def atoms_of(molecule: Any) -> dict[str, int]:
-    """{element: count} for a Molecule whose
-      .atoms is a dict or ((el, n), ...)."""
-    atoms = getattr(molecule, "atoms", molecule)
-    if isinstance(atoms, Mapping):
-        return {str(el): int(n) for el, n in atoms.items()}
-    return {str(el): int(n) for el, n in atoms}
+def counts_of(molecule: Any) -> dict[str, int]:
+    """{element: count} for a Molecule."""
+    return {str(el): int(n) for el, n in molecule.counts}
 
 
 def formula_of(molecule: Any) -> str:
@@ -33,14 +29,14 @@ def formula_of(molecule: Any) -> str:
         value = getattr(molecule, attr, None)
         if isinstance(value, str) and value:
             return value
-    return "".join(f"{el}{n if n != 1 else ''}" for el, n in atoms_of(molecule).items())
+    return "".join(f"{el}{n if n != 1 else ''}" for el, n in counts_of(molecule).items())
 
 
 def name_of(molecule: Any) -> str | None:
     """Common name from the compound table
       (water, sulfuric acid, ...) or None."""
     try:
-        return lookup_compound(atoms_of(molecule))
+        return lookup_compound(counts_of(molecule))
     except Exception:
         return None
 
@@ -60,7 +56,7 @@ def molar_mass_of(molecule: Any) -> tuple[float, list[dict[str, Any]]]:
       in the order the atoms appear."""
     breakdown = []
     total = 0.0
-    for el, n in atoms_of(molecule).items():
+    for el, n in counts_of(molecule).items():
         try:
             mass = atomic_mass(el)
         except (KeyError, ValueError) as exc:
