@@ -9,7 +9,7 @@ from chemdsl.errors import ChemBalanceError
 # Minimal stand-ins for the real AST nodes (frozen, atoms as tuple of pairs).
 @dataclass(frozen=True)
 class Molecule:
-    atoms: tuple
+    counts: tuple
     text: str = ""
 
 

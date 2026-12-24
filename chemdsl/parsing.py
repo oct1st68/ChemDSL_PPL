@@ -109,7 +109,7 @@ def token_list(parser: ChemParser, stream: CommonTokenStream) -> list[dict[str, 
     stream.fill()
     tokens: list[dict[str, Any]] = []
     for tok in stream.tokens:
-        if tok.channel != Token.DEFAULT_TOKEN_CHANNEL:
+        if tok.channel != Token.DEFAULT_CHANNEL:
             continue
         if tok.type == Token.EOF:
             symbolic = "EOF"

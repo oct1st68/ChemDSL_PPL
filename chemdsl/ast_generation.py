@@ -21,7 +21,7 @@ from chemdsl.ast_nodes import (  # noqa: E402
     MolarMassStmt,
     Molecule,
     StatementNode,
-    Term,
+    Term, 
 )
 from chemdsl.errors import ChemSemanticError  # noqa: E402
 from chemdsl.periodic_table import is_element  # noqa: E402
