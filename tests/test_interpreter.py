@@ -102,3 +102,17 @@ def test_square_brackets_balance():
 def test_square_brackets_count_toward_nesting_limit():
     res = run("molar_mass " + "[" * 21 + "H" + "]" * 21)
     assert res["error"]["message"] == "Brackets are nested too deeply."
+
+
+def test_subscript_after_square_brackets_multiplies_the_group():
+    elements = run("analyze [Co(NH3)6]2(SO4)3")["result"]["elements"]
+    assert {e["element"]: e["count"] for e in elements} == {"Co": 2, "N": 12, "H": 36, "S": 3, "O": 12}
+
+
+@pytest.mark.parametrize("cmd, column", [
+    ("molar_mass K4(Fe[CN]6)", 17),
+    ("molar_mass [Fe[CN]6]", 15),
+])
+def test_square_brackets_must_be_outermost(cmd, column):
+    err = run(cmd)["error"]
+    assert (err["kind"], err["column"]) == ("syntax", column), err

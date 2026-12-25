@@ -64,6 +64,16 @@ class ChemVisitor(ParseTreeVisitor):
         return self.visitChildren(ctx)
 
 
+    # Visit a parse tree produced by ChemParser#bracketed.
+    def visitBracketed(self, ctx:ChemParser.BracketedContext):
+        return self.visitChildren(ctx)
+
+
+    # Visit a parse tree produced by ChemParser#group.
+    def visitGroup(self, ctx:ChemParser.GroupContext):
+        return self.visitChildren(ctx)
+
+
     # Visit a parse tree produced by ChemParser#part.
     def visitPart(self, ctx:ChemParser.PartContext):
         return self.visitChildren(ctx)

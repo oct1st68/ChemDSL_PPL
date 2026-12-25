@@ -41,3 +41,8 @@ ok  balance K4[Fe(CN)6] + FeCl3 -> Fe4[Fe(CN)6]3 + KCl
 bad molar_mass K4[Fe(CN)6
 bad molar_mass K4[Fe(CN]6)
 bad molar_mass []
+ok  molar_mass K2[PtCl4]
+ok  molar_mass [Co(NH3)6]2(SO4)3
+bad molar_mass K4(Fe[CN]6)
+bad molar_mass [Fe[CN]6]
+bad molar_mass [[H]]2O

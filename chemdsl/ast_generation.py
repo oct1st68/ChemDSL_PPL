@@ -121,15 +121,19 @@ class AstBuilder(ChemVisitor):
         sorted_counts = tuple(sorted(counts.items()))
         return Molecule(formula=ctx.getText(), counts=sorted_counts)
 
-    def _collect_molecule_counts(self, ctx: ChemParser.MoleculeContext) -> dict[str, int]:
+    def _collect_molecule_counts(
+        self, ctx: ChemParser.MoleculeContext | ChemParser.GroupContext
+    ) -> dict[str, int]:
         total: dict[str, int] = {}
-        for part_ctx in ctx.part():
+        for part_ctx in ctx.getChildren():
             part_counts = self._collect_part_counts(part_ctx)
             for elem, cnt in part_counts.items():
                 total[elem] = total.get(elem, 0) + cnt
         return total
 
-    def _collect_part_counts(self, ctx: ChemParser.PartContext) -> dict[str, int]:
+    def _collect_part_counts(
+        self, ctx: ChemParser.PartContext | ChemParser.BracketedContext
+    ) -> dict[str, int]:
         multiplier = 1
         num_node = ctx.NUMBER()
         if num_node is not None:
@@ -144,7 +148,7 @@ class AstBuilder(ChemVisitor):
                     hint="Subscripts in chemical formulas must be positive integers >= 1.",
                 )
 
-        elem_node = ctx.ELEMENT()
+        elem_node = ctx.ELEMENT() if isinstance(ctx, ChemParser.PartContext) else None
         if elem_node is not None:
             tok = elem_node.getSymbol()
             symbol = tok.text
@@ -158,7 +162,7 @@ class AstBuilder(ChemVisitor):
                 )
             return {symbol: multiplier}
 
-        inner_counts = self._collect_molecule_counts(ctx.molecule())
+        inner_counts = self._collect_molecule_counts(ctx.group())
         return {elem: cnt * multiplier for elem, cnt in inner_counts.items()}
 
 
