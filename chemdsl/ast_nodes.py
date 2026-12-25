@@ -4,19 +4,14 @@ from dataclasses import dataclass
 from typing import Any, Optional, Union
 
 
-
 @dataclass(frozen=True)
 class Term:
-    """Represents a stoichiometric coefficient paired with a Molecule"""
-
     coef: int
     molecule: Molecule
 
 
 @dataclass(frozen=True)
 class Molecule:
-    """Represents a chemical species with its raw formula and sorted (element, count) pairs"""
-
     formula: str
     counts: tuple[tuple[str, int], ...]
 
@@ -27,8 +22,6 @@ class Molecule:
 
 @dataclass(frozen=True)
 class Equation:
-    """Represents a chemical reaction with reactant and product terms"""
-
     reactants: tuple[Term, ...]
     products: tuple[Term, ...]
 
@@ -63,7 +56,6 @@ ASTNode = Union[Molecule, Term, Equation, StatementNode]
 
 
 def to_plain(node: Any) -> Any:
-    """Recursively convert an AST dataclass tree into JSON-serializable plain dicts/lists"""
     if isinstance(node, Molecule):
         return {
             "node": "Molecule",

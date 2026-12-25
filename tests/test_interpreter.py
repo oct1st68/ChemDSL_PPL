@@ -1,4 +1,3 @@
-"""End-to-end: text -> parser -> AST -> Op -> result dict."""
 import os
 
 import pytest
@@ -42,3 +41,64 @@ def test_balance_result():
 def test_molar_mass_result():
     res = run("molar_mass H2O")
     assert res["result"]["molar_mass"] == pytest.approx(18.015, abs=0.01)
+
+@pytest.mark.parametrize("cmd, name", [
+    ("molar_mass H2O", "Water"),
+    ("analyze C4H10", "Butane / Isobutane"),
+    ("molar_mass NaH", None),
+])
+def test_compound_name(cmd, name):
+    assert run(cmd)["result"]["name"] == name
+
+
+def test_isomerization_balances():
+    res = run("balance NH4OCN -> CO(NH2)2")
+    assert res["ok"], res.get("error")
+    assert res["result"]["equation"] == "NH4OCN -> CO(NH2)2"
+
+
+def test_identical_species_on_both_sides_is_rejected():
+    res = run("balance Fe + O2 + H2O -> Fe2O3 + H2O")
+    assert "unchanged on both sides" in res["error"]["message"]
+
+
+def test_isomers_on_one_side_name_both():
+    msg = run("balance C2H5OH + CH3OCH3 + O2 -> CO2 + H2O")["error"]["message"]
+    assert "C2H5OH and CH3OCH3" in msg
+
+
+@pytest.mark.parametrize("cmd, column", [
+    ("balance H2 O2 -> H2O", 12),
+    ("molar_mass H 2O", 14),
+    ("molar_mass Ca (OH)2", 15),
+])
+def test_space_inside_formula_is_rejected(cmd, column):
+    err = run(cmd)["error"]
+    assert (err["kind"], err["column"]) == ("syntax", column), err
+
+
+@pytest.mark.parametrize("cmd", [
+    "molar_mass " + "(" * 2000 + "H" + ")" * 2000,
+    "molar_mass H" + "9" * 400,
+    "molar_mass H" + "9" * 5000,
+    "balance " + "9" * 5000 + " H2 + O2 -> H2O",
+])
+def test_oversized_input_is_a_chem_error(cmd):
+    res = run(cmd)
+    assert res["ok"] is False and res["error"]["kind"] == "syntax", res["error"]
+
+
+def test_square_brackets_count_like_round_ones():
+    square = run("analyze K4[Fe(CN)6]")["result"]
+    assert square["total_atoms"] == run("analyze K4(Fe(CN)6)")["result"]["total_atoms"] == 17
+    assert square["formula"] == "K4[Fe(CN)6]"
+
+
+def test_square_brackets_balance():
+    res = run("balance K4[Fe(CN)6] + FeCl3 -> Fe4[Fe(CN)6]3 + KCl")
+    assert res["result"]["equation"] == "3 K4[Fe(CN)6] + 4 FeCl3 -> Fe4[Fe(CN)6]3 + 12 KCl"
+
+
+def test_square_brackets_count_toward_nesting_limit():
+    res = run("molar_mass " + "[" * 21 + "H" + "]" * 21)
+    assert res["error"]["message"] == "Brackets are nested too deeply."

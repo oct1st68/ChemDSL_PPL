@@ -11,33 +11,34 @@ else:
 
 def serializedATN():
     with StringIO() as buf:
-        buf.write("\3\u608b\ua72a\u8133\ub9ed\u417c\u3be7\u7786\u5964\3\16")
-        buf.write("U\4\2\t\2\4\3\t\3\4\4\t\4\4\5\t\5\4\6\t\6\4\7\t\7\4\b")
+        buf.write("\3\u608b\ua72a\u8133\ub9ed\u417c\u3be7\u7786\u5964\3\20")
+        buf.write("Y\4\2\t\2\4\3\t\3\4\4\t\4\4\5\t\5\4\6\t\6\4\7\t\7\4\b")
         buf.write("\t\b\4\t\t\t\4\n\t\n\4\13\t\13\4\f\t\f\4\r\t\r\3\2\3\2")
         buf.write("\3\2\3\3\3\3\3\3\3\3\3\3\5\3#\n\3\3\4\3\4\3\4\3\5\3\5")
         buf.write("\3\5\3\6\3\6\3\6\3\7\3\7\3\7\3\b\3\b\5\b\63\n\b\3\t\3")
         buf.write("\t\3\t\3\t\3\n\3\n\3\n\7\n<\n\n\f\n\16\n?\13\n\3\13\5")
         buf.write("\13B\n\13\3\13\3\13\3\f\6\fG\n\f\r\f\16\fH\3\r\3\r\3\r")
-        buf.write("\3\r\3\r\5\rP\n\r\3\r\5\rS\n\r\3\r\2\2\16\2\4\6\b\n\f")
-        buf.write("\16\20\22\24\26\30\2\3\3\2\3\7\2R\2\32\3\2\2\2\4\"\3\2")
-        buf.write("\2\2\6$\3\2\2\2\b\'\3\2\2\2\n*\3\2\2\2\f-\3\2\2\2\16\60")
-        buf.write("\3\2\2\2\20\64\3\2\2\2\228\3\2\2\2\24A\3\2\2\2\26F\3\2")
-        buf.write("\2\2\30O\3\2\2\2\32\33\5\4\3\2\33\34\7\2\2\3\34\3\3\2")
-        buf.write("\2\2\35#\5\6\4\2\36#\5\b\5\2\37#\5\n\6\2 #\5\f\7\2!#\5")
-        buf.write("\16\b\2\"\35\3\2\2\2\"\36\3\2\2\2\"\37\3\2\2\2\" \3\2")
-        buf.write("\2\2\"!\3\2\2\2#\5\3\2\2\2$%\7\3\2\2%&\5\20\t\2&\7\3\2")
-        buf.write("\2\2\'(\7\4\2\2()\5\20\t\2)\t\3\2\2\2*+\7\5\2\2+,\5\26")
-        buf.write("\f\2,\13\3\2\2\2-.\7\6\2\2./\5\26\f\2/\r\3\2\2\2\60\62")
-        buf.write("\7\7\2\2\61\63\t\2\2\2\62\61\3\2\2\2\62\63\3\2\2\2\63")
-        buf.write("\17\3\2\2\2\64\65\5\22\n\2\65\66\7\b\2\2\66\67\5\22\n")
-        buf.write("\2\67\21\3\2\2\28=\5\24\13\29:\7\t\2\2:<\5\24\13\2;9\3")
-        buf.write("\2\2\2<?\3\2\2\2=;\3\2\2\2=>\3\2\2\2>\23\3\2\2\2?=\3\2")
-        buf.write("\2\2@B\7\r\2\2A@\3\2\2\2AB\3\2\2\2BC\3\2\2\2CD\5\26\f")
-        buf.write("\2D\25\3\2\2\2EG\5\30\r\2FE\3\2\2\2GH\3\2\2\2HF\3\2\2")
-        buf.write("\2HI\3\2\2\2I\27\3\2\2\2JP\7\f\2\2KL\7\n\2\2LM\5\26\f")
-        buf.write("\2MN\7\13\2\2NP\3\2\2\2OJ\3\2\2\2OK\3\2\2\2PR\3\2\2\2")
-        buf.write("QS\7\r\2\2RQ\3\2\2\2RS\3\2\2\2S\31\3\2\2\2\t\"\62=AHO")
-        buf.write("R")
+        buf.write("\3\r\3\r\3\r\3\r\3\r\3\r\5\rT\n\r\3\r\5\rW\n\r\3\r\2\2")
+        buf.write("\16\2\4\6\b\n\f\16\20\22\24\26\30\2\3\3\2\3\7\2W\2\32")
+        buf.write("\3\2\2\2\4\"\3\2\2\2\6$\3\2\2\2\b\'\3\2\2\2\n*\3\2\2\2")
+        buf.write("\f-\3\2\2\2\16\60\3\2\2\2\20\64\3\2\2\2\228\3\2\2\2\24")
+        buf.write("A\3\2\2\2\26F\3\2\2\2\30S\3\2\2\2\32\33\5\4\3\2\33\34")
+        buf.write("\7\2\2\3\34\3\3\2\2\2\35#\5\6\4\2\36#\5\b\5\2\37#\5\n")
+        buf.write("\6\2 #\5\f\7\2!#\5\16\b\2\"\35\3\2\2\2\"\36\3\2\2\2\"")
+        buf.write("\37\3\2\2\2\" \3\2\2\2\"!\3\2\2\2#\5\3\2\2\2$%\7\3\2\2")
+        buf.write("%&\5\20\t\2&\7\3\2\2\2\'(\7\4\2\2()\5\20\t\2)\t\3\2\2")
+        buf.write("\2*+\7\5\2\2+,\5\26\f\2,\13\3\2\2\2-.\7\6\2\2./\5\26\f")
+        buf.write("\2/\r\3\2\2\2\60\62\7\7\2\2\61\63\t\2\2\2\62\61\3\2\2")
+        buf.write("\2\62\63\3\2\2\2\63\17\3\2\2\2\64\65\5\22\n\2\65\66\7")
+        buf.write("\b\2\2\66\67\5\22\n\2\67\21\3\2\2\28=\5\24\13\29:\7\t")
+        buf.write("\2\2:<\5\24\13\2;9\3\2\2\2<?\3\2\2\2=;\3\2\2\2=>\3\2\2")
+        buf.write("\2>\23\3\2\2\2?=\3\2\2\2@B\7\17\2\2A@\3\2\2\2AB\3\2\2")
+        buf.write("\2BC\3\2\2\2CD\5\26\f\2D\25\3\2\2\2EG\5\30\r\2FE\3\2\2")
+        buf.write("\2GH\3\2\2\2HF\3\2\2\2HI\3\2\2\2I\27\3\2\2\2JT\7\16\2")
+        buf.write("\2KL\7\n\2\2LM\5\26\f\2MN\7\13\2\2NT\3\2\2\2OP\7\f\2\2")
+        buf.write("PQ\5\26\f\2QR\7\r\2\2RT\3\2\2\2SJ\3\2\2\2SK\3\2\2\2SO")
+        buf.write("\3\2\2\2TV\3\2\2\2UW\7\17\2\2VU\3\2\2\2VW\3\2\2\2W\31")
+        buf.write("\3\2\2\2\t\"\62=AHSV")
         return buf.getvalue()
 
 
@@ -52,11 +53,12 @@ class ChemParser ( Parser ):
     sharedContextCache = PredictionContextCache()
 
     literalNames = [ "<INVALID>", "'balance'", "'check'", "'molar_mass'", 
-                     "'analyze'", "'help'", "<INVALID>", "'+'", "'('", "')'" ]
+                     "'analyze'", "'help'", "<INVALID>", "'+'", "'('", "')'", 
+                     "'['", "']'" ]
 
     symbolicNames = [ "<INVALID>", "BALANCE", "CHECK", "MOLARMASS", "ANALYZE", 
-                      "HELP", "ARROW", "PLUS", "LPAREN", "RPAREN", "ELEMENT", 
-                      "NUMBER", "WS" ]
+                      "HELP", "ARROW", "PLUS", "LPAREN", "RPAREN", "LBRACK", 
+                      "RBRACK", "ELEMENT", "NUMBER", "WS" ]
 
     RULE_program = 0
     RULE_statement = 1
@@ -85,9 +87,11 @@ class ChemParser ( Parser ):
     PLUS=7
     LPAREN=8
     RPAREN=9
-    ELEMENT=10
-    NUMBER=11
-    WS=12
+    LBRACK=10
+    RBRACK=11
+    ELEMENT=12
+    NUMBER=13
+    WS=14
 
     def __init__(self, input:TokenStream, output:TextIO = sys.stdout):
         super().__init__(input, output)
@@ -681,7 +685,7 @@ class ChemParser ( Parser ):
                 self.state = 70 
                 self._errHandler.sync(self)
                 _la = self._input.LA(1)
-                if not (_la==ChemParser.LPAREN or _la==ChemParser.ELEMENT):
+                if not ((((_la) & ~0x3f) == 0 and ((1 << _la) & ((1 << ChemParser.LPAREN) | (1 << ChemParser.LBRACK) | (1 << ChemParser.ELEMENT))) != 0)):
                     break
 
         except RecognitionException as re:
@@ -713,6 +717,12 @@ class ChemParser ( Parser ):
         def RPAREN(self):
             return self.getToken(ChemParser.RPAREN, 0)
 
+        def LBRACK(self):
+            return self.getToken(ChemParser.LBRACK, 0)
+
+        def RBRACK(self):
+            return self.getToken(ChemParser.RBRACK, 0)
+
         def NUMBER(self):
             return self.getToken(ChemParser.NUMBER, 0)
 
@@ -735,7 +745,7 @@ class ChemParser ( Parser ):
         self._la = 0 # Token type
         try:
             self.enterOuterAlt(localctx, 1)
-            self.state = 77
+            self.state = 81
             self._errHandler.sync(self)
             token = self._input.LA(1)
             if token in [ChemParser.ELEMENT]:
@@ -750,14 +760,22 @@ class ChemParser ( Parser ):
                 self.state = 75
                 self.match(ChemParser.RPAREN)
                 pass
+            elif token in [ChemParser.LBRACK]:
+                self.state = 77
+                self.match(ChemParser.LBRACK)
+                self.state = 78
+                self.molecule()
+                self.state = 79
+                self.match(ChemParser.RBRACK)
+                pass
             else:
                 raise NoViableAltException(self)
 
-            self.state = 80
+            self.state = 84
             self._errHandler.sync(self)
             _la = self._input.LA(1)
             if _la==ChemParser.NUMBER:
-                self.state = 79
+                self.state = 83
                 self.match(ChemParser.NUMBER)
 
 

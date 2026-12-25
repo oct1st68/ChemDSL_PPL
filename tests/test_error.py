@@ -20,8 +20,6 @@ KINDS = {
 KEYS = {"kind", "message", "line", "column", "length", "hint"}
 
 
-# --- class hierarchy -------------------------------------------------------
-
 @pytest.mark.parametrize("cls", ALL)
 def test_is_an_exception(cls):
     assert issubclass(cls, Exception)
@@ -42,11 +40,9 @@ def test_subclasses_do_not_catch_each_other():
     with pytest.raises(ChemBalanceError):
         try:
             raise ChemBalanceError("no solution")
-        except ChemSyntaxError:  # must NOT catch a balance error
+        except ChemSyntaxError:
             pytest.fail("ChemSyntaxError caught a ChemBalanceError")
 
-
-# --- construction ----------------------------------------------------------
 
 @pytest.mark.parametrize("cls", ALL)
 def test_kind(cls):
@@ -68,7 +64,7 @@ def test_all_fields_by_keyword(cls):
 
 @pytest.mark.parametrize("cls", ALL)
 def test_column_keyword_is_spelled_column(cls):
-    # regression: the field was once misspelled 'collumn'
+    # regression: once misspelled 'collumn'
     assert cls("x", column=5).column == 5
 
 
@@ -85,8 +81,6 @@ def test_str_and_args_are_the_message(cls):
     assert e.args == ("readable text",)
 
 
-# --- to_dict ---------------------------------------------------------------
-
 @pytest.mark.parametrize("cls", ALL)
 def test_to_dict_has_exact_keys(cls):
     assert set(cls("x").to_dict()) == KEYS
@@ -102,15 +96,13 @@ def test_to_dict_values(cls):
 @pytest.mark.parametrize("cls", ALL)
 def test_to_dict_is_json_serialisable(cls):
     json.dumps(cls("x", line=1, column=1, length=1, hint="h").to_dict())
-    json.dumps(cls("x").to_dict())  # None values too
+    json.dumps(cls("x").to_dict())
 
-
-# --- behaves like a normal exception -----------------------------------------
 
 @pytest.mark.parametrize("cls", ALL)
 def test_hashable(cls):
     hash(cls("x"))
-    {cls("x")}  # can go in a set
+    {cls("x")}
 
 
 def test_two_errors_with_same_message_are_different_objects():

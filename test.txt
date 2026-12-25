@@ -35,3 +35,9 @@ bad help balance check
 bad foo H2O
 bad balance H2 + O2 -> H2O -> CO2
 bad balance H2 ++ O2 -> H2O
+ok  molar_mass K4[Fe(CN)6]
+ok  analyze [Cu(NH3)4]SO4
+ok  balance K4[Fe(CN)6] + FeCl3 -> Fe4[Fe(CN)6]3 + KCl
+bad molar_mass K4[Fe(CN)6
+bad molar_mass K4[Fe(CN]6)
+bad molar_mass []

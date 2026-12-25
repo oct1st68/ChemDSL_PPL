@@ -10,7 +10,6 @@ Composition = dict[str, int]
 
 @dataclass(frozen=True)
 class BalanceResult:
-
     reactant_coefs: tuple[int, ...] 
     product_coefs: tuple[int, ...]
     elements: tuple[str, ...]
@@ -32,7 +31,6 @@ class BalanceResult:
         }
 
 
-"""read the  inputs and convert to a composition dictionary"""
 def _composition(species: Any) -> Composition:
     if isinstance(species, Mapping):
         return  {str(k): int(v) for k, v in species.items()}
@@ -65,7 +63,7 @@ def _key(comp: Composition) -> tuple[tuple[str, int], ...]:
 
 
 def rref(matrix: Sequence[Sequence[Fraction | int]]) -> tuple[list[list[Fraction]], list[int]]:
-    """Reduced row echelon form with exact Fractions. Returns (rows, pivot_cols)."""
+    """Returns (rows, pivot columns)."""
     rows = [[Fraction(x) for x in row] for row in matrix]
     if not rows:
         return rows, []
@@ -104,9 +102,13 @@ def _guard_duplicates(comps: list[Composition], labels: list[str], side: str) ->
     for comp, label in zip(comps, labels):
         k = _key(comp)
         if k in seen:
+            if label == seen[k]:
+                raise ChemBalanceError(
+                    f"{label} appears twice on the {side} side",
+                    hint=f"Write it once, e.g. 'balance H2 + O2 -> H2O' instead of repeating {label}.",)
             raise ChemBalanceError(
-                f"{label} appears twice on the {side} side",
-                hint=f"Write it once, e.g. 'balance H2 + O2 -> H2O' instead of repeating {seen[k]}.",)
+                f"{seen[k]} and {label} on the {side} side have the same atoms",
+                hint="Their coefficients cannot be told apart. Balance each one in its own equation.",)
         seen[k] = label
 
 
@@ -126,18 +128,41 @@ def _guard_one_sided(left: list[Composition], right: list[Composition]) -> None:
 
 def _guard_spectators(left: list[Composition], right: list[Composition],
                     left_labels: list[str], right_labels: list[str]) -> None:
-    right_keys = {_key(c): lab for c, lab in zip(right, right_labels)}
+    # By written formula, so isomers still react.
+    right_species = {(_key(c), lab) for c, lab in zip(right, right_labels)}
     for comp, label in zip(left, left_labels):
-        if _key(comp) in right_keys:
+        if (_key(comp), label) in right_species:
             raise ChemBalanceError(
                 f"{label} appears unchanged on both sides",
                 hint=f"Remove {label} from both sides; a species that does not react has no unique coefficient.",
             )
 
 
+def _matrix(left: list[Composition], right: list[Composition]) -> tuple[list[str], list[list[Fraction]]]:
+    comps = left + right
+    elements = sorted({el for c in comps for el, n in c.items() if n})
+    matrix = [
+        [Fraction(c.get(el, 0) if j < len(left) else -c.get(el, 0)) for j, c in enumerate(comps)]
+        for el in elements
+    ]
+    return elements, matrix
+
+
+def trace(equation: Any) -> dict[str, Any]:
+    left = [_composition(s) for s in equation.reactants]
+    right = [_composition(s) for s in equation.products]
+    elements, matrix = _matrix(left, right)
+    reduced, pivots = rref(matrix)
+    return {
+        "elements": elements,
+        "matrix": [[str(x) for x in row] for row in matrix],
+        "reduced": [[str(x) for x in row] for row in reduced],
+        "pivots": pivots,
+    }
+
+
 def balance(reactants: Sequence[Any], products: Sequence[Any],
             labels: Sequence[str] | None = None) -> BalanceResult:
-    """Balance reactants ->products. Raises ChemBalanceError when there is nounique positive solution."""
     if not reactants or not products:
         raise ChemBalanceError(
             "An equation needs at least one reactant and one product",
@@ -153,21 +178,14 @@ def balance(reactants: Sequence[Any], products: Sequence[Any],
     labels = list(labels)
     left_labels, right_labels = labels[: len(left)], labels[len(left):]
 
-    # 1. Guards that give clearer messages than a bad nullspace would.
     _guard_duplicates(left, left_labels, "left")
     _guard_duplicates(right, right_labels,"right")
     _guard_one_sided(left, right)
     _guard_spectators(left, right, left_labels, right_labels)
 
-    # 2. Matrix: one row per element, one column per species; products negative.
-    elements = sorted({el for c in all_comps for el, n in c.items() if n})
     n_left = len(left)
-    matrix = [
-        [Fraction(c.get(el, 0)if j < n_left else -c.get(el, 0)) for j, c in enumerate(all_comps)]
-        for el in elements
-    ]
+    elements, matrix = _matrix(left, right)
 
-    # 3. Nullspace from the RREF.
     reduced, pivots = rref(matrix)
     n = len(all_comps)
     free = [j for j in range(n) if j not in pivots]
@@ -189,7 +207,6 @@ def balance(reactants: Sequence[Any], products: Sequence[Any],
     for row, p in zip(reduced, pivots):
         vector[p] = -row[f]
 
-    # 4. Every species must take part, all with the same sign.
     zeros = [labels[j] for j, v in enumerate(vector) if v == 0]
     if zeros:
         raise ChemBalanceError(
@@ -206,7 +223,6 @@ def balance(reactants: Sequence[Any], products: Sequence[Any],
 
     coefs = _to_coprime_integers(vector)
 
-    # 5. Sanity check: atoms really are conserved.
     assert not imbalance(left, right, coefs[:n_left], coefs[n_left:]), "balancer produced unbalanced result"
 
     return BalanceResult(
@@ -220,8 +236,6 @@ def balance(reactants: Sequence[Any], products: Sequence[Any],
 
 def balance_equation(equation: Any) -> BalanceResult:
     return balance(list(equation.reactants), list(equation.products))
-
-
 
 
 def side_totals(side: Sequence[Any], coefs: Sequence[int]) -> dict[str, int]:
