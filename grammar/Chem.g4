@@ -13,8 +13,10 @@ helpStmt: HELP (BALANCE | CHECK | MOLARMASS | ANALYZE | HELP)? ;
 equation: side ARROW side;
 side: term (PLUS term)*;
 term: NUMBER? molecule;
-molecule: part+;
-part: (ELEMENT | LPAREN molecule RPAREN | LBRACK molecule RBRACK) NUMBER?;
+molecule: (part | bracketed)+;
+bracketed: LBRACK group RBRACK NUMBER?;
+group: part+;
+part: (ELEMENT | LPAREN group RPAREN) NUMBER?;
 
 BALANCE: 'balance';
 CHECK: 'check';
