@@ -14,7 +14,7 @@ equation: side ARROW side;
 side: term (PLUS term)*;
 term: NUMBER? molecule;
 molecule: part+;
-part: (ELEMENT | LPAREN molecule RPAREN) NUMBER?;
+part: (ELEMENT | LPAREN molecule RPAREN | LBRACK molecule RBRACK) NUMBER?;
 
 BALANCE: 'balance';
 CHECK: 'check';
@@ -26,6 +26,8 @@ ARROW: '->' | '=' ;
 PLUS: '+' ;
 LPAREN: '(';
 RPAREN: ')';
+LBRACK: '[';
+RBRACK: ']';
 
 ELEMENT: [A-Z][a-z]?;
 NUMBER: [0-9]+;

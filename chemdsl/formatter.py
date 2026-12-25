@@ -1,11 +1,3 @@
-"""Plain-text formatter for the REPL (python run.py repl).
-
-    format_result(run(text))            -> str, with subscripts and arrows (H₂O, →)
-    format_result(run(text), pretty=False) -> str, plain ASCII (H2O, ->)
-
-It only reads the dict that interpreter.run() returns, so it never needs the
-AST or the Ops.
-"""
 from __future__ import annotations
 import json
 import re
@@ -21,8 +13,6 @@ _ERROR_TITLES = {
 }
 
 
-
-# Text helpers
 def pretty_formula(text: str, pretty: bool = True) -> str:
     if not pretty:
         return text
@@ -43,7 +33,6 @@ def _with_name(formula: str, name: str | None, pretty: bool) -> str:
     return f"{shown} ({name})" if name else shown
 
 
-# One formatter per command
 def _fmt_balance(r: dict, pretty: bool) -> list[str]:
     return [pretty_equation(r["equation"], pretty)]
 
@@ -108,7 +97,6 @@ _FORMATTERS = {
 }
 
 
-# Errors: message, location and a caret under the bad characters
 def format_error(error: dict, source: str | None = None) -> str:
     title = _ERROR_TITLES.get(error.get("kind"), "Error")
     line, col, length = error.get("line"), error.get("column"), error.get("length")
@@ -130,7 +118,6 @@ def format_error(error: dict, source: str | None = None) -> str:
     return "\n".join(lines)
 
 
-# Debug sections (run(text, debug=True))
 def _fmt_debug(dbg: dict) -> list[str]:
     lines: list[str] = []
     if "tokens" in dbg:
@@ -149,7 +136,6 @@ def _fmt_debug(dbg: dict) -> list[str]:
     return lines
 
 
-# Entry point
 def format_result(res: dict[str, Any], pretty: bool = True) -> str:
     if not res.get("ok"):
         text = format_error(res.get("error", {}), res.get("input"))

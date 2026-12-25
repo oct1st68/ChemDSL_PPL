@@ -1,13 +1,14 @@
 from __future__ import annotations
 
 import os
+import re
 import sys
 from typing import Any
 
 from antlr4 import CommonTokenStream, InputStream, Token
 from antlr4.error.ErrorListener import ErrorListener
 
-# Ensure CompiledFiles/ is importable regardless of working directory
+# Generated ANTLR modules import each other by bare name.
 _ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 _COMPILED_DIR = os.path.join(_ROOT_DIR, "CompiledFiles")
 if _COMPILED_DIR not in sys.path:
@@ -29,6 +30,8 @@ _FRIENDLY_TOKEN_NAMES: dict[str, str] = {
     "PLUS": "'+'",
     "LPAREN": "'('",
     "RPAREN": "')'",
+    "LBRACK": "'['",
+    "RBRACK": "']'",
     "ELEMENT": "element symbol (e.g. H, O, Fe)",
     "NUMBER": "positive integer",
 }
@@ -55,8 +58,6 @@ def _token_display_name(parser: Any, token_type: int) -> str:
 
 
 class ChemErrorListener(ErrorListener):
-    """Converts ANTLR4 lexer/parser errors into structured 1-based ChemSyntaxError"""
-
     def syntaxError(
         self,
         recognizer: Any,
@@ -105,7 +106,6 @@ class ChemErrorListener(ErrorListener):
 
 
 def token_list(parser: ChemParser, stream: CommonTokenStream) -> list[dict[str, Any]]:
-    """Return all default-channel tokens with 1-based coordinates for debug output."""
     stream.fill()
     tokens: list[dict[str, Any]] = []
     for tok in stream.tokens:
@@ -128,8 +128,31 @@ def token_list(parser: ChemParser, stream: CommonTokenStream) -> list[dict[str, 
     return tokens
 
 
+# Keeps recursion and float arithmetic in range.
+MAX_NUMBER_DIGITS = 6
+MAX_BRACKET_DEPTH = 20
+
+
+def _limit_error(text: str, offset: int, length: int, message: str, hint: str) -> ChemSyntaxError:
+    line = text.count("\n", 0, offset) + 1
+    column = offset - text.rfind("\n", 0, offset)
+    return ChemSyntaxError(message=message, line=line, column=column, length=length, hint=hint)
+
+
+def _check_limits(text: str) -> None:
+    number = re.search(rf"[0-9]{{{MAX_NUMBER_DIGITS + 1},}}", text)
+    if number:
+        raise _limit_error(text, number.start(), len(number.group()), "Number is too large.",
+                           f"Use at most {MAX_NUMBER_DIGITS} digits.")
+    depth = 0
+    for offset, char in enumerate(text):
+        depth += {"(": 1, "[": 1, ")": -1, "]": -1}.get(char, 0)
+        if depth > MAX_BRACKET_DEPTH:
+            raise _limit_error(text, offset, 1, "Brackets are nested too deeply.",
+                               f"Use at most {MAX_BRACKET_DEPTH} levels.")
+
+
 def parse_input(text: str) -> tuple[ChemParser, CommonTokenStream, ChemParser.ProgramContext]:
-    """Lex and parse raw DSL input into a ProgramContext parse tree."""
     if not text or not text.strip():
         raise ChemSyntaxError(
             message="Empty input.",
@@ -139,6 +162,7 @@ def parse_input(text: str) -> tuple[ChemParser, CommonTokenStream, ChemParser.Pr
             hint="Enter a command such as 'balance H2 + O2 -> H2O' or 'help'.",
         )
 
+    _check_limits(text)
     err_listener = ChemErrorListener()
 
     lexer = ChemLexer(InputStream(text))

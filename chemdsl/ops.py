@@ -6,25 +6,15 @@ from typing import Any
 from .ast_nodes import AnalyzeStmt, BalanceStmt, CheckStmt, HelpStmt, MolarMassStmt
 from .balancer import balance_equation, imbalance, side_totals
 from .errors import ChemBalanceError, ChemSemanticError
+from .names import lookup_names
 from .periodic_table import atomic_mass
 
-try:  
-    from .compounds import lookup_compound
-except ImportError: 
-    def lookup_compound(atoms):  
-        return None
 
-
-
-# Small helpers shared by the Ops
 def counts_of(molecule: Any) -> dict[str, int]:
-    """{element: count} for a Molecule."""
     return {str(el): int(n) for el, n in molecule.counts}
 
 
 def formula_of(molecule: Any) -> str:
-    """The formula as the user typed it if the
-      node kept it, else rebuilt from atoms."""
     for attr in ("text", "formula", "raw", "source"):
         value = getattr(molecule, attr, None)
         if isinstance(value, str) and value:
@@ -33,12 +23,8 @@ def formula_of(molecule: Any) -> str:
 
 
 def name_of(molecule: Any) -> str | None:
-    """Common name from the compound table
-      (water, sulfuric acid, ...) or None."""
-    try:
-        return lookup_compound(counts_of(molecule))
-    except Exception:
-        return None
+    """Isomers share a formula, so all their names are joined."""
+    return " / ".join(lookup_names(counts_of(molecule))) or None
 
 
 def term_text(coef: int, molecule: Any) -> str:
@@ -52,8 +38,6 @@ def equation_text(reactants, products, r_coefs, p_coefs) -> str:
 
 
 def molar_mass_of(molecule: Any) -> tuple[float, list[dict[str, Any]]]:
-    """Total g/mol and a per-element breakdown,
-      in the order the atoms appear."""
     breakdown = []
     total = 0.0
     for el, n in counts_of(molecule).items():
@@ -65,7 +49,6 @@ def molar_mass_of(molecule: Any) -> tuple[float, list[dict[str, Any]]]:
         total += subtotal
         breakdown.append({"element": el, "count": n, "atomic_mass": mass, "subtotal": subtotal})
     return total, breakdown
-
 
 
 class Op:
@@ -83,8 +66,6 @@ class Op:
         return {"command": self.command, **self.result, "warnings": list(self.warnings)}
 
 
-
-# balance
 class BalanceOp(Op):
     command = "balance"
 
@@ -107,7 +88,6 @@ class BalanceOp(Op):
         return self
 
 
-# check
 class CheckOp(Op):
     command = "check"
 
@@ -147,8 +127,6 @@ class CheckOp(Op):
         return self
 
 
-
-# molar_mass
 class MolarMassOp(Op):
     command = "molar_mass"
 
@@ -165,8 +143,6 @@ class MolarMassOp(Op):
         return self
 
 
-
-# analyze
 class AnalyzeOp(Op):
     command = "analyze"
 
@@ -189,8 +165,6 @@ class AnalyzeOp(Op):
         return self
 
 
-
-# help
 HELP_TOPICS: dict[str, dict[str, Any]] = {
     "balance": {
         "syntax": "balance <reactants> -> <products>",
@@ -237,8 +211,6 @@ class HelpOp(Op):
         return self
 
 
-
-# Dispatch
 OPS: dict[type, type[Op]] = {
     BalanceStmt: BalanceOp,
     CheckStmt: CheckOp,
@@ -249,7 +221,6 @@ OPS: dict[type, type[Op]] = {
 
 
 def op_for(stmt: Any) -> Op:
-    """Return the Op instance for a statement node."""
     try:
         return OPS[type(stmt)](stmt)
     except KeyError:

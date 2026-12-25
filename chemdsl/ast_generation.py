@@ -3,7 +3,6 @@ from __future__ import annotations
 import os
 import sys
 
-# Ensure CompiledFiles/ is importable regardless of working directory
 _ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 _COMPILED_DIR = os.path.join(_ROOT_DIR, "CompiledFiles")
 if _COMPILED_DIR not in sys.path:
@@ -23,13 +22,34 @@ from chemdsl.ast_nodes import (  # noqa: E402
     StatementNode,
     Term, 
 )
-from chemdsl.errors import ChemSemanticError  # noqa: E402
+from chemdsl.errors import ChemSemanticError, ChemSyntaxError  # noqa: E402
 from chemdsl.periodic_table import is_element  # noqa: E402
 
 
-class AstBuilder(ChemVisitor):
-    """Transforms an ANTLR4 ChemParser parse tree into an immutable ChemDSL AST"""
+def _tokens(node):
+    if node.getChildCount() == 0:
+        yield node.getSymbol()
+    else:
+        for child in node.getChildren():
+            yield from _tokens(child)
 
+
+def _reject_spaces(ctx: ChemParser.MoleculeContext) -> None:
+    """Spaces are skipped by the lexer, so 'H2 O2' would read as H2O2."""
+    previous = None
+    for tok in _tokens(ctx):
+        if previous is not None and tok.start != previous.stop + 1:
+            raise ChemSyntaxError(
+                message=f"Unexpected space inside formula '{ctx.getText()}'.",
+                line=tok.line,
+                column=tok.column + 1,
+                length=len(tok.text),
+                hint="Write a formula without spaces, or put '+' between two species.",
+            )
+        previous = tok
+
+
+class AstBuilder(ChemVisitor):
     def visitProgram(self, ctx: ChemParser.ProgramContext) -> StatementNode:
         return self.visit(ctx.statement())
 
@@ -96,6 +116,7 @@ class AstBuilder(ChemVisitor):
         return Term(coef=coef, molecule=molecule)
 
     def visitMolecule(self, ctx: ChemParser.MoleculeContext) -> Molecule:
+        _reject_spaces(ctx)
         counts = self._collect_molecule_counts(ctx)
         sorted_counts = tuple(sorted(counts.items()))
         return Molecule(formula=ctx.getText(), counts=sorted_counts)
@@ -137,11 +158,9 @@ class AstBuilder(ChemVisitor):
                 )
             return {symbol: multiplier}
 
-        # Parenthesized group: LPAREN molecule RPAREN NUMBER?
         inner_counts = self._collect_molecule_counts(ctx.molecule())
         return {elem: cnt * multiplier for elem, cnt in inner_counts.items()}
 
 
 def build_ast(tree: ChemParser.ProgramContext) -> StatementNode:
-    """Convenience helper to convert a ProgramContext into an AST StatementNode"""
     return AstBuilder().visit(tree)

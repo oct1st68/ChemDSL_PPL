@@ -1,5 +1,3 @@
-"""Parse each line of test.txt with the generated ChemParser and compare to expectation."""
-
 import sys
 
 sys.path.insert(0, "CompiledFiles")

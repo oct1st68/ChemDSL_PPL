@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChemDSL, balance any reaction</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="bar"><span class="brand">ChemDSL</span></div>
+</header>
+<main>
+  <section id="hero">
+    <h1>Balance any reaction.</h1>
+    <form id="form" class="eq-box">
+      <label for="reaction" class="sr-only">Command</label>
+      <input id="reaction" type="text" maxlength="500" placeholder="balance H2 + O2 -> H2O" spellcheck="false" autocapitalize="off" autocomplete="off">
+      <button type="submit" class="primary">Run</button>
+    </form>
+    <div id="commands" class="commands" role="group" aria-label="Commands"></div>
+    <div id="answer" aria-live="polite"></div>
+  </section>
+  <div id="cards"></div>
+  <div class="how-toggle"><button type="button" id="how" class="outline" aria-expanded="false">Show how it works</button></div>
+  <section id="stages" aria-label="How it works" hidden></section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

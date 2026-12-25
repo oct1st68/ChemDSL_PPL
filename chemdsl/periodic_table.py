@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Optional
 
-# Mapping: Symbol -> (Atomic Number, IUPAC Name, Standard Atomic Weight)
+# symbol -> (atomic number, name, atomic weight)
 PERIODIC_TABLE: dict[str, tuple[int, str, float]] = {
     "H": (1, "Hydrogen", 1.008),
     "He": (2, "Helium", 4.0026),
@@ -126,19 +126,16 @@ PERIODIC_TABLE: dict[str, tuple[int, str, float]] = {
 
 
 def is_element(symbol: str) -> bool:
-    """Return True if symbol is a valid IUPAC element symbol (1..118)"""
     return symbol in PERIODIC_TABLE
 
 
 def atomic_mass(symbol: str) -> float:
-    """Return standard atomic mass (g/mol) for a valid element symbol"""
     if symbol not in PERIODIC_TABLE:
         raise KeyError(f"Unknown element symbol: {symbol}")
     return PERIODIC_TABLE[symbol][2]
 
 
 def element_info(symbol: str) -> Optional[dict[str, object]]:
-    """Return structured metadata for an element symbol, or None if invalid"""
     entry = PERIODIC_TABLE.get(symbol)
     if entry is None:
         return None

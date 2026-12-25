@@ -6,7 +6,6 @@ from chemdsl.balancer import balance, balance_equation, imbalance, rref
 from chemdsl.errors import ChemBalanceError
 
 
-# Minimal stand-ins for the real AST nodes (frozen, atoms as tuple of pairs).
 @dataclass(frozen=True)
 class Molecule:
     counts: tuple
@@ -30,8 +29,6 @@ def coefs(left, right):
     return r.reactant_coefs, r.product_coefs
 
 
-# --- happy paths -----------------------------------------------------------
-
 def test_water():
     assert coefs([{"H": 2}, {"O": 2}], [{"H": 2, "O": 1}]) == ((2, 1), (2,))
 
@@ -46,14 +43,12 @@ def test_combustion_propane():
 
 
 def test_parentheses_expanded():
-    # Al2(SO4)3 + Ca(OH)2 -> Al(OH)3 + CaSO4
     left = [{"Al": 2, "S": 3, "O": 12}, {"Ca": 1, "O": 2, "H": 2}]
     right = [{"Al": 1, "O": 3, "H": 3}, {"Ca": 1, "S": 1, "O": 4}]
     assert coefs(left, right) == ((1, 3), (2, 3))
 
 
 def test_redox_permanganate():
-    # KMnO4 + HCl -> KCl + MnCl2 + Cl2 + H2O  =>  2, 16 -> 2, 2, 5, 8
     left = [{"K": 1, "Mn": 1, "O": 4}, {"H": 1, "Cl": 1}]
     right = [{"K": 1, "Cl": 1}, {"Mn": 1, "Cl": 2}, {"Cl": 2}, {"H": 2, "O": 1}]
     assert coefs(left, right) == ((2, 16), (2, 2, 5, 8))
@@ -82,8 +77,6 @@ def test_to_dict_is_json_friendly():
     assert d["reactant_coefs"] == [2, 1]
 
 
-# --- guards ----------------------------------------------------------------
-
 def _err(left, right):
     with pytest.raises(ChemBalanceError) as e:
         balance(left, right)
@@ -106,19 +99,18 @@ def test_spectator_on_both_sides():
 
 
 def test_multiple_independent_solutions():
-    # H2O2 -> H2O + O2 + H2 : two independent reactions
+    # two independent reactions
     e = _err([{"H": 2, "O": 2}], [{"H": 2, "O": 1}, {"O": 2}, {"H": 2}])
     assert "Not unique" in e.message
 
 
 def test_no_solution():
-    # CO -> C2O3 can't conserve both C and O with positive numbers... check trivial
     e = _err([{"C": 1, "O": 1}], [{"C": 1, "O": 2}])
     assert "No solution" in e.message
 
 
 def test_negative_coefficients():
-    # H2 + H2O -> H2O2 : H2 would need a negative coefficient (it belongs on the right)
+    # H2 belongs on the right
     e = _err([{"H": 2}, {"H": 2, "O": 1}], [{"H": 2, "O": 2}])
     assert "No valid solution" in e.message
 
@@ -127,8 +119,6 @@ def test_empty_side():
     e = _err([], [{"H": 2}])
     assert "at least one" in e.message
 
-
-# --- helpers ---------------------------------------------------------------
 
 def test_imbalance_for_check():
     left, right = [{"H": 2}, {"O": 2}], [{"H": 2, "O": 1}]
