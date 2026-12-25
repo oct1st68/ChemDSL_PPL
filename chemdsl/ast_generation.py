@@ -8,10 +8,10 @@ _COMPILED_DIR = os.path.join(_ROOT_DIR, "CompiledFiles")
 if _COMPILED_DIR not in sys.path:
     sys.path.insert(0, _COMPILED_DIR)
 
-from ChemParser import ChemParser  # type: ignore  # noqa: E402
-from ChemVisitor import ChemVisitor  # type: ignore  # noqa: E402
+from ChemParser import ChemParser
+from ChemVisitor import ChemVisitor
 
-from chemdsl.ast_nodes import (  # noqa: E402
+from chemdsl.ast_nodes import (
     AnalyzeStmt,
     BalanceStmt,
     CheckStmt,
@@ -22,8 +22,8 @@ from chemdsl.ast_nodes import (  # noqa: E402
     StatementNode,
     Term, 
 )
-from chemdsl.errors import ChemSemanticError, ChemSyntaxError  # noqa: E402
-from chemdsl.periodic_table import is_element  # noqa: E402
+from chemdsl.errors import ChemSemanticError, ChemSyntaxError
+from chemdsl.periodic_table import is_element
 
 
 def _tokens(node):

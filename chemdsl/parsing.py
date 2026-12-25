@@ -14,10 +14,10 @@ _COMPILED_DIR = os.path.join(_ROOT_DIR, "CompiledFiles")
 if _COMPILED_DIR not in sys.path:
     sys.path.insert(0, _COMPILED_DIR)
 
-from ChemLexer import ChemLexer  # type: ignore  # noqa: E402
-from ChemParser import ChemParser  # type: ignore  # noqa: E402
+from ChemLexer import ChemLexer
+from ChemParser import ChemParser
 
-from chemdsl.errors import ChemSyntaxError  # noqa: E402
+from chemdsl.errors import ChemSyntaxError
 
 _FRIENDLY_TOKEN_NAMES: dict[str, str] = {
     "EOF": "end of input",
