@@ -138,6 +138,16 @@ class AstBuilder(ChemVisitor):
         num_node = ctx.NUMBER()
         if num_node is not None:
             tok = num_node.getSymbol()
+            # --- NEW: start ---
+            if len(tok.text) > 1 and tok.text.startswith("0"):
+                raise ChemSemanticError(
+                    message=f"Subscript '{tok.text}' starts with a zero.",
+                    line=tok.line,
+                    column=tok.column + 1,
+                    length=len(tok.text),
+                    hint="Did you type the number 0 instead of the letter O?",
+                )
+            # --- NEW: end ---
             multiplier = int(tok.text)
             if multiplier < 1:
                 raise ChemSemanticError(
@@ -164,7 +174,6 @@ class AstBuilder(ChemVisitor):
 
         inner_counts = self._collect_molecule_counts(ctx.group())
         return {elem: cnt * multiplier for elem, cnt in inner_counts.items()}
-
 
 def build_ast(tree: ChemParser.ProgramContext) -> StatementNode:
     return AstBuilder().visit(tree)
