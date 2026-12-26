@@ -123,7 +123,7 @@ class CheckOp(Op):
             if not self.result["lowest_terms"]:
                 self.result["suggestion"] = equation_text(eq.reactants, eq.products,
                                                           res.reactant_coefs, res.product_coefs)
-                self.warnings.append(f"No suggestion: {exc.message}")
+                self.warnings.append("Balanced, but the coefficients can be reduced.")
         return self
 
 
