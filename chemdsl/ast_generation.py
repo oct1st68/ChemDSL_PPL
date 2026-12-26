@@ -138,7 +138,6 @@ class AstBuilder(ChemVisitor):
         num_node = ctx.NUMBER()
         if num_node is not None:
             tok = num_node.getSymbol()
-            # --- NEW: start ---
             if len(tok.text) > 1 and tok.text.startswith("0"):
                 raise ChemSemanticError(
                     message=f"Subscript '{tok.text}' starts with a zero.",
@@ -147,7 +146,6 @@ class AstBuilder(ChemVisitor):
                     length=len(tok.text),
                     hint="Did you type the number 0 instead of the letter O?",
                 )
-            # --- NEW: end ---
             multiplier = int(tok.text)
             if multiplier < 1:
                 raise ChemSemanticError(
